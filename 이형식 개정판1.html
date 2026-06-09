@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>조제가공 개념정립 및 익힘문제 총정리 (총 60제)</title>
+    <style>
+        body { 
+            font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif; 
+            background-color: #f4f6f8; 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 20px;
+            box-sizing: border-box;
+        }
+        .main-wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            align-items: flex-start;
+        }
+        .quiz-container { 
+            background: #ffffff; 
+            padding: 40px 50px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            flex: 3;
+            width: 100%; 
+        }
+        .nav-container {
+            background: #ffffff; 
+            padding: 25px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            flex: 1;
+            position: sticky;
+            top: 30px;
+        }
+        .nav-container h3 { margin-top: 0; font-size: 1.1rem; color: #343a40; text-align: center; margin-bottom: 15px;}
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        .grid-btn {
+            background-color: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .grid-btn:hover { background-color: #e9ecef; }
+        .grid-btn.answered { background-color: #b2f2bb; border-color: #51cf66; color: #2b8a3e; font-weight: bold; }
+        .grid-btn.current { box-shadow: 0 0 0 2px #339af0; border-color: #339af0; }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f1f3f5;
+            padding-bottom: 15px;
+        }
+        .question-number { font-size: 1.2rem; font-weight: 700; color: #495057; }
+        .progress-text { font-size: 0.95rem; color: #868e96; font-weight: 600; }
+        .question-content { margin-bottom: 30px; font-size: 1.15rem; color: #212529; line-height: 1.6; word-break: keep-all; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+        .option-item {
+            background-color: #f8f9fa;
+            padding: 15px 18px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item:hover { background-color: #e3fafc; border-color: #74c0fc; }
+        .option-item.selected { background-color: #e7f5ff; border-color: #339af0; font-weight: bold; color: #1864ab; }
+
+        .btn-answer { 
+            background-color: #2b8a3e; 
+            color: white; 
+            width: 100%; 
+            padding: 16px; 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 20px;
+        }
+        .btn-answer:hover { background-color: #237032; }
+        
+        .answer-section { 
+            display: none; 
+            padding: 25px; 
+            background-color: #f8f9fa; 
+            border-radius: 10px; 
+            border-left: 4px solid #2b8a3e;
+            margin-bottom: 30px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .answer-text { font-weight: 800; color: #d6336c; margin-bottom: 12px; font-size: 1.25rem; }
+        .explanation-text { color: #495057; line-height: 1.7; font-size: 1.05rem; }
+
+        .nav-buttons { display: flex; justify-content: space-between; gap: 15px; }
+        .btn-nav { 
+            flex: 1; background-color: #e9ecef; color: #495057; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; 
+        }
+        .btn-nav:hover { background-color: #ced4da; }
+        .btn-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-submit { background-color: #d6336c; color: white; display: none; }
+        .btn-submit:hover { background-color: #a61e4d; }
+
+        /* 결과 화면 스타일 */
+        #result-container { display: none; }
+        .score-box { text-align: center; padding: 30px; background-color: #f8f9fa; border-radius: 12px; margin-bottom: 30px; }
+        .score-box h2 { margin: 0 0 10px 0; color: #d6336c; font-size: 2.2rem; }
+        .review-item { background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #dee2e6; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.03);}
+        .review-item h4 { margin-top: 0; color: #339af0; border-bottom: 1px solid #f1f3f5; padding-bottom: 10px; font-size: 1.2rem; }
+        .review-item .q-text { font-size: 1.1rem; margin-bottom: 20px; line-height: 1.5; }
+        .review-item .wrong-ans { color: #d6336c; font-weight: bold; margin-bottom: 8px; font-size: 1.05rem;}
+        .review-item .correct-ans { color: #2b8a3e; font-weight: bold; margin-bottom: 20px; font-size: 1.05rem;}
+        .review-item .exp-box { background: #f1f3f5; padding: 18px; border-radius: 8px; font-size: 1rem; line-height: 1.6; color: #495057; }
+
+        @media (max-width: 768px) {
+            .main-wrapper { flex-direction: column; }
+            .nav-container { width: 100%; position: static; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper" id="quiz-wrapper">
+        <div class="quiz-container">
+            <div class="question-header">
+                <div class="question-number" id="q-num">문제 로딩 중...</div>
+                <div class="progress-text" id="progress-text"></div>
+            </div>
+            
+            <div class="question-content" id="q-content"></div>
+
+            <button class="btn-answer" id="btn-answer-toggle" onclick="toggleAnswer()">정답 및 해설 보기</button>
+
+            <div class="answer-section" id="answer-section">
+                <div class="answer-text" id="a-text">정답: -</div>
+                <div class="explanation-text" id="e-text">-</div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn-nav" id="btn-prev" onclick="prevQuestion()">이전</button>
+                <button class="btn-nav" id="btn-next" onclick="nextQuestion()">다음</button>
+                <button class="btn-nav btn-submit" id="btn-submit" onclick="submitQuiz()">최종 제출 및 오답노트 보기</button>
+            </div>
+        </div>
+
+        <div class="nav-container">
+            <h3>문항 이동판</h3>
+            <div class="grid" id="nav-grid"></div>
+        </div>
+    </div>
+
+    <div class="quiz-container" id="result-container" style="max-width: 800px; margin: 0 auto; flex:none;">
+        <div class="score-box">
+            <h2 id="final-score">0 / 60</h2>
+            <p style="font-size: 1.1rem; color:#495057;">수고하셨습니다! 아래에서 틀린 문제를 복습해보세요.</p>
+            <button class="btn-nav" style="background:#339af0; color:white; max-width:200px; margin-top:20px;" onclick="location.reload()">처음부터 다시 풀기</button>
+        </div>
+        <div id="review-list"></div>
+    </div>
+
+    <script>
+        // 전체 60문제 데이터
+        const questions = [
+            // 1차 (1-1 ~ 1-10)
+            { text: "<strong>1-1.</strong> 조제가공의 해부학적 요소는?<div class='options'><div class='option-item'>① 코능각</div><div class='option-item'>② 기본커브</div><div class='option-item'>③ 정점간거리</div><div class='option-item'>④ 경사각</div><div class='option-item'>⑤ 조제가공P.D.</div></div>", answer: "① 코능각", explanation: "해부학적 요소는 착용자의 안면 형태 및 골격과 관련된 부분으로 코능각이 이에 해당합니다." },
+            { text: "<strong>1-2.</strong> '안경테를 측면에서 관측할 때 안경테 삽입부 테두리 선이 수직선과 이루는 각'에 해당하는 조제가공의 광학적 요소는?<div class='options'><div class='option-item'>① 코능각</div><div class='option-item'>② 안면각</div><div class='option-item'>③ 정점간거리</div><div class='option-item'>④ 경사각</div><div class='option-item'>⑤ 조제가공P.D.</div></div>", answer: "④ 경사각", explanation: "안경테가 앞뒤로 기울어진 정도인 경사각에 대한 정의입니다." },
+            { text: "<strong>1-3.</strong> 조제가공의 미적 요소에 대한 내용으로 옳은 것은?<div class='options'><div class='option-item'>① 안경렌즈의 굴절률이 일정할 것</div><div class='option-item'>② 외관이 보기 좋고 자연스러울 것</div><div class='option-item'>③ 안경렌즈의 곡률과 안경테 림의 곡률이 일치할 것</div><div class='option-item'>④ 근육이 없는 눈살근과 코근 사이에 코받침이 위치할 것</div><div class='option-item'>⑤ 좁은 의미의 피팅요소를 만족하는 편안한 안경이 되게 할 것</div></div>", answer: "② 외관이 보기 좋고 자연스러울 것", explanation: "미적 요소는 외모적 만족감을 충족시키는 것을 목표로 합니다." },
+            { text: "<strong>1-4.</strong> '좁은 의미의 피팅'을 의미하는 조제가공의 요소는?<div class='options'><div class='option-item'>① 광학적 요소</div><div class='option-item'>② 해부학적 요소</div><div class='option-item'>③ 생리학적 요소</div><div class='option-item'>④ 미적 요소</div><div class='option-item'>⑤ 심리학적 요소</div></div>", answer: "② 해부학적 요소", explanation: "좁은 의미의 피팅은 안경테를 얼굴 형태에 물리적으로 맞추는 해부학적 요소입니다." },
+            { text: "<strong>1-5.</strong> 얼굴모양이나 안경테 림의 형태에 따른 안경테의 선택은 조제가공의 3요소 중 어느 요소에 해당하는가?<div class='options'><div class='option-item'>① 광학적 요소</div><div class='option-item'>② 해부학적 요소</div><div class='option-item'>③ 생리학적 요소</div><div class='option-item'>④ 미적 요소</div><div class='option-item'>⑤ 심리학적 요소</div></div>", answer: "④ 미적 요소", explanation: "얼굴형에 어울리는 안경테 선택은 시각적 아름다움을 위한 미적 요소입니다." },
+            { text: "<strong>1-6.</strong> 코받침부나 안경테 다리부의 피팅은 조제가공의 3요소 중 어느 요소에 해당하는가?<div class='options'><div class='option-item'>① 광학적 요소</div><div class='option-item'>② 해부학적 요소</div><div class='option-item'>③ 생리학적 요소</div><div class='option-item'>④ 미적 요소</div><div class='option-item'>⑤ 심리학적 요소</div></div>", answer: "② 해부학적 요소", explanation: "신체적 특징에 맞게 테를 조정하는 작업이므로 해부학적 요소입니다." },
+            { text: "<strong>1-7.</strong> 굴절률(Refractive Index)은 조제가공의 3요소 중 어느 요소에 해당하는가?<div class='options'><div class='option-item'>① 광학적 요소</div><div class='option-item'>② 해부학적 요소</div><div class='option-item'>③ 생리학적 요소</div><div class='option-item'>④ 미적 요소</div><div class='option-item'>⑤ 심리학적 요소</div></div>", answer: "① 광학적 요소", explanation: "빛이 꺾이는 정도를 결정하는 렌즈의 기본 특성으로 광학적 요소입니다." },
+            { text: "<strong>1-8.</strong> 기본 커브(Base Curve)는 조제가공의 3요소 중 어느 요소에 해당하는가?<div class='options'><div class='option-item'>① 광학적 요소</div><div class='option-item'>② 해부학적 요소</div><div class='option-item'>③ 생리학적 요소</div><div class='option-item'>④ 미적 요소</div><div class='option-item'>⑤ 심리학적 요소</div></div>", answer: "① 광학적 요소", explanation: "기본 커브는 왜곡 없는 시야와 수차를 제어하는 광학적 요소입니다." },
+            { text: "<strong>1-9.</strong> 안경의 조제가공 순서로 옳은 것은?<div class='options'><div class='option-item'>① 기본피팅 → 설계점 결정 → 렌즈 인점찍기 → 형판만들기 → 자르기와 다듬기 → 렌즈 끼우기</div><div class='option-item'>② 기본피팅 → 설계점 결정 → 형판만들기 → 렌즈 인점찍기 → 자르기와 다듬기 → 렌즈 끼우기</div><div class='option-item'>③ 설계점 결정 → 형판만들기 → 렌즈 인점찍기 → 자르기와 다듬기 → 렌즈 끼우기 → 기본피팅</div><div class='option-item'>④ 설계점 결정 → 렌즈 인점찍기 → 형판만들기 → 자르기와 다듬기 → 렌즈 끼우기 → 기본피팅</div><div class='option-item'>⑤ 설계점 결정 → 자르기와 다듬기 → 렌즈 인점찍기 → 형판만들기 → 렌즈 끼우기 → 기본피팅</div></div>", answer: "④ 설계점 결정 → 렌즈 인점찍기 → 형판만들기 → 자르기와 다듬기 → 렌즈 끼우기 → 기본피팅", explanation: "설계점 결정이 가장 먼저, 기본피팅이 가장 마지막에 이루어집니다." },
+            { text: "<strong>1-10.</strong> 다음 중 조제가공의 단계에서 가장 마지막 단계에서 실시해야할 과정은?<br><br><div style='background:#f1f3f5; padding:10px; border-radius:5px;'>[보기] 렌즈 끼우기, 형판만들기, 기본피팅, 설계점 결정, 렌즈 인점찍기</div><div class='options'><div class='option-item'>① 렌즈 끼우기</div><div class='option-item'>② 형판만들기</div><div class='option-item'>③ 기본피팅</div><div class='option-item'>④ 설계점 결정</div><div class='option-item'>⑤ 렌즈 인점찍기</div></div>", answer: "③ 기본피팅", explanation: "조제가공의 모든 세팅이 끝난 후 완성된 안경을 착용자에게 씌워보는 최종 점검 단계입니다." },
+
+            // 2차 (2-39 ~ 2-48)
+            { text: "<strong>2-39.</strong> 보기와 같은 안경처방에서 근용부 굴절력은?<br><br><div style='background:#f1f3f5; padding:10px; border-radius:5px;'>[보기] 원용부 : O.D. S-4.00D <br> 가입도 : O.D. S+2.00D</div><div class='options'><div class='option-item'>① -2.00D</div><div class='option-item'>② -1.00D</div><div class='option-item'>③ 0.00D</div><div class='option-item'>④ +1.00D</div><div class='option-item'>⑤ +2.00D</div></div>", answer: "① -2.00D", explanation: "근용부 굴절력 = 원용부 + 가입도이므로 -4.00D + 2.00D = -2.00D 입니다." },
+            { text: "<strong>2-40.</strong> 보기와 같은 안경처방에서 원용부 굴절력은?<br><br><div style='background:#f1f3f5; padding:10px; border-radius:5px;'>[보기] For Reading : S+3.00D C-4.00D Ax 90° <br> Add : 2.00D</div><div class='options'><div class='option-item'>① S-1.00D C-4.00D Ax 90°</div><div class='option-item'>② S-1.00D C-4.00D Ax 180°</div><div class='option-item'>③ S+1.00D C-4.00D Ax 90°</div><div class='option-item'>④ S-3.00D C+4.00D Ax 90°</div><div class='option-item'>⑤ S-3.00D C+4.00D Ax 180°</div></div>", answer: "③ S+1.00D C-4.00D Ax 90°", explanation: "원용부 굴절력은 근용에서 가입도를 뺍니다. +3.00D - 2.00D = +1.00D가 되며 원주와 축은 유지됩니다." },
+            { text: "<strong>2-41.</strong> 보기와 같은 조건을 만족하는 처방은?<br><br><div style='background:#f1f3f5; padding:10px; border-radius:5px;'>[보기] 90° 경선의 굴절력 : -1.50D <br> 180° 경선의 굴절력 : +1.25D <br> 좌우안 각각 프리즘 2△ 기저외방</div><div class='options'><div class='option-item'>① O.U. : S-1.50D C+1.25D, Ax90°, 2.0△, B.O.</div><div class='option-item'>② O.U. : S-1.50D C+1.25D, Ax180°, 2.0△, B.I.</div><div class='option-item'>③ O.U. : S+1.25D C-2.75D, Ax90°, 2.0△, B.O.</div><div class='option-item'>④ O.U. : S+1.25D C-2.75D, Ax180°, 2.0△, B.O.</div><div class='option-item'>⑤ O.U. : S-1.50D C+2.75D, Ax180°, 2.0△, B.I.</div></div>", answer: "④ O.U. : S+1.25D C-2.75D, Ax180°, 2.0△, B.O.", explanation: "180도 경선이 +1.25D이려면 구면이 +1.25D, 원주가 -2.75D Ax180이어야 합니다. 기저외방은 B.O입니다." },
+            { text: "<strong>2-42.</strong> 보기와 같이 조제가공P.D.가 잘못되었을 때 발생되는 유발사위는?<br><br><div style='background:#f1f3f5; padding:10px; border-radius:5px;'>[보기] 처방 : O.U. : S-5.00D <br> 원용 양안P.D. = 60mm, 조제가공 양안P.D. = 64mm</div><div class='options'><div class='option-item'>① 1△, 외사위</div><div class='option-item'>② 1△, 내사위</div><div class='option-item'>③ 2△, 외사위</div><div class='option-item'>④ 2△, 내사위</div><div class='option-item'>⑤ 0△, 유발사위 없음</div></div>", answer: "③ 2△, 외사위", explanation: "마이너스 렌즈가 넓게 가공되어 시선이 코쪽을 향해 B.I 효과가 발생(2△)하며, 이는 외사위를 유발합니다." },
+            { text: "<strong>2-43.</strong> 안경처방서 표기에서 차폐렌즈의 약호로 옳은 것은?<div class='options'><div class='option-item'>① Occ</div><div class='option-item'>② P</div><div class='option-item'>③ △</div><div class='option-item'>④ Base</div><div class='option-item'>⑤ Ax</div></div>", answer: "① Occ", explanation: "차폐렌즈(Occluder)는 시야 차단을 위해 사용되며 Occ로 표기합니다." },
+            { text: "<strong>2-44.</strong> 안경처방서의 굴절력 표기에서 구면렌즈 굴절력 표기는?<div class='options'><div class='option-item'>① S</div><div class='option-item'>② C</div><div class='option-item'>③ Ax</div><div class='option-item'>④ Hor</div><div class='option-item'>⑤ Vert</div></div>", answer: "① S", explanation: "구면렌즈(Spherical)는 S 또는 Sph로 표기합니다." },
+            { text: "<strong>2-45.</strong> 안경처방서에서 왼쪽 눈의 표기법은?<div class='options'><div class='option-item'>① O.U.</div><div class='option-item'>② O.D.</div><div class='option-item'>③ O.S.</div><div class='option-item'>④ Occ</div><div class='option-item'>⑤ D.E.</div></div>", answer: "③ O.S.", explanation: "왼쪽 눈(Oculus Sinister)은 O.S.로 표기합니다." },
+            { text: "<strong>2-46.</strong> 좌우 안경렌즈의 두께 차에 의해 발생되는 좌우 렌즈의 무게 균형에 대한 표기법은?<div class='options'><div class='option-item'>① S0.00D</div><div class='option-item'>② S Plano</div><div class='option-item'>③ S Plane</div><div class='option-item'>④ Occ</div><div class='option-item'>⑤ Balance</div></div>", answer: "⑤ Balance", explanation: "두께와 무게 차이의 균형을 맞추기 위해 밸런스(Balance) 렌즈를 사용합니다." },
+            { text: "<strong>2-47.</strong> 양안의 코방향 2△의 올바른 표기는?<div class='options'><div class='option-item'>① O.S. : 2△, B.I.</div><div class='option-item'>② O.S. : 2△, B.O.</div><div class='option-item'>③ O.U. : 2△, B.I.</div><div class='option-item'>④ O.D. : 2△, B.O.</div><div class='option-item'>⑤ O.D. : 2△, B.I.</div></div>", answer: "③ O.U. : 2△, B.I.", explanation: "양안(O.U.)에 코방향(기저내방, B.I.) 2프리즘 처방을 의미합니다." },
+            { text: "<strong>2-48.</strong> 타보(T.A.B.O.)식 방향각 표기에 대한 설명으로 옳은 것은?<div class='options'><div class='option-item'>① 좌우안의 0°는 (+)이다.</div><div class='option-item'>② 우안의 90°는 B.D.이다.</div><div class='option-item'>③ 좌안의 90°는 B.D.이다.</div><div class='option-item'>④ 우안의 귀방향은 (+)이다.</div><div class='option-item'>⑤ 좌안의 귀방향은 (-)이다.</div></div>", answer: "해석 유의 (TABO 규약 적용)", explanation: "TABO 규약에서 각도의 0도는 검사자 시점 오른쪽 수평선에서 반시계 방향으로 측정됩니다. 해당 문제는 출제 의도에 따라 해석이 갈릴 수 있습니다." },
+
+            // 3차 (2-98 ~ 3-5)
+            { text: "<strong>2-98.</strong> O.D.: S-1.00D C-1.00D, Ax180°인 토릭렌즈의 광학중심점에서 좌측 5mm 지점을 통해 주시할 때 발생되는 프리즘 영향은?<div class='options'><div class='option-item'>① 0.5△, B.O.</div><div class='option-item'>② 0.5△, B.I.</div><div class='option-item'>③ 1.0△, B.O.</div><div class='option-item'>④ 1.0△, B.I.</div><div class='option-item'>⑤ 0.0△</div></div>", answer: "④ 1.0△, B.I.", explanation: "수평굴절력 -2.00D * 0.5cm = 1.0△이며 우안 좌측(코방향) 이동 시 B.I.가 유발됩니다." },
+            { text: "<strong>2-99.</strong> 원용안경 O.U.: S-2.00D C-2.00D, Ax180°에서 좌우 양시선이 모두 왼쪽 5mm 지점을 지날 때 양안시에 미치는 프리즘 영향은?<div class='options'><div class='option-item'>① 0△</div><div class='option-item'>② 1△, B.I.</div><div class='option-item'>③ 1△, B.O.</div><div class='option-item'>④ 2△, B.I.</div><div class='option-item'>⑤ 2△, B.O.</div></div>", answer: "① 0△", explanation: "양안 시선이 같은 방향으로 이동하면 동일한 방향의 프리즘 편위가 발생해 융합 방해 효과는 0△이 됩니다." },
+            { text: "<strong>2-100.</strong> O.D.: S-5.00D 안경 편심가공으로 1△ B.O. 2△ B.U. 효과를 얻기 위한 광학중심점 위치는?<div class='options'><div class='option-item'>① 코방향 2mm, 아래로 4mm</div><div class='option-item'>② 코방향 2mm, 위로 4mm</div><div class='option-item'>③ 귀방향 2mm, 아래로 4mm</div><div class='option-item'>④ 귀방향 2mm, 위로 4mm</div><div class='option-item'>⑤ 코방향 4mm, 아래로 2mm</div></div>", answer: "① 코방향 2mm, 아래로 4mm", explanation: "마이너스 렌즈에서 B.O.는 코방향(1/5=2mm), B.U.는 아래로(2/5=4mm) 이동시킵니다." },
+            { text: "<strong>2-101.</strong> 처방이 For Dist: O.D. S-2.00D / For Reading: O.D. S+1.00D 일 때 가입도(Add)는?<div class='options'><div class='option-item'>① 1.00D</div><div class='option-item'>② 1.50D</div><div class='option-item'>③ 2.00D</div><div class='option-item'>④ 2.50D</div><div class='option-item'>⑤ 3.00D</div></div>", answer: "⑤ 3.00D", explanation: "가입도 = 근용 - 원용 = +1.00D - (-2.00D) = +3.00D 입니다." },
+            { text: "<strong>2-102.</strong> S-1.00D C-1.00D Ax 180°, Add 2.00D인 안경의 근용부 굴절력은?<div class='options'><div class='option-item'>① S+1.00D C-1.00D, Ax 180°</div><div class='option-item'>② C-1.00D, Ax 90°</div><div class='option-item'>③ S-1.00D C-1.00D, Ax 180°</div><div class='option-item'>④ S-2.00D C-1.00D, Ax 90°</div><div class='option-item'>⑤ S+1.00D C+1.00D, Ax 180°</div></div>", answer: "① S+1.00D C-1.00D, Ax 180°", explanation: "원용 구면에 가입도를 더합니다. (-1.00 + 2.00 = +1.00D)" },
+            { text: "<strong>2-103.</strong> 처방 O.U. S-5.00D, 환자 PD 63mm, 조제가공 PD 68mm일 때 프리즘 처방은?<div class='options'><div class='option-item'>① 1.25△, B.O.</div><div class='option-item'>② 1.25△, B.I.</div><div class='option-item'>③ 2.50△, B.O.</div><div class='option-item'>④ 2.50△, B.I.</div><div class='option-item'>⑤ 2.00△, B.O.</div></div>", answer: "② 1.25△, B.I.", explanation: "단안 2.5mm 오차이므로 0.25 * 5 = 1.25△이며 시선이 코쪽을 지나 B.I가 됩니다." },
+            { text: "<strong>2-104.</strong> O.U.: C-2.00D Ax90°에서 주시선이 코쪽 1cm 지날 때 양안 프리즘은?<div class='options'><div class='option-item'>① 2△, B.I.</div><div class='option-item'>② 2△, B.O.</div><div class='option-item'>③ 4△, B.I.</div><div class='option-item'>④ 4△, B.O.</div><div class='option-item'>⑤ 0△</div></div>", answer: "③ 4△, B.I.", explanation: "단안 각각 2△ B.I가 발생하므로 양안 총합은 4△ B.I가 됩니다." },
+            { text: "<strong>3-1.</strong> 안경테 피팅(Fitting)의 목적에 대한 설명으로 옳은 것은?<div class='options'><div class='option-item'>① 설계점의 위치 변화가 쉽게 하기 위함이다.</div><div class='option-item'>② 안경테 접촉부의 압박감을 높이기 위함이다.</div><div class='option-item'>③ 안경을 고정시킨 상태를 유지시키기 위함이다.</div><div class='option-item'>④ 혈관이 있는 부위에 안경테를 접촉시키기 위함이다.</div><div class='option-item'>⑤ 근육이 많은 부위에 안경테를 접촉시키기 위함이다.</div></div>", answer: "③ 안경을 고정시킨 상태를 유지시키기 위함이다.", explanation: "광학적 설계점이 흔들리지 않도록 정위치에 고정하는 것이 핵심 목적입니다." },
+            { text: "<strong>3-2.</strong> 회전점조건에 따른 비점수차에 영향을 미치는 피팅의 광학적요소는?<div class='options'><div class='option-item'>① 동공간거리(P.D.)</div><div class='option-item'>② 광학중심점 높이(Oh)</div><div class='option-item'>③ 경사각(P.A.)</div><div class='option-item'>④ 정점간거리(V.D.)</div><div class='option-item'>⑤ 다리벌림각</div></div>", answer: "③ 경사각(P.A.)", explanation: "시선과 렌즈 면의 직교 상태를 유지하는 데 경사각이 영향을 미칩니다." },
+            { text: "<strong>3-3.</strong> 근시 환자가 콘택트렌즈와 동일한 굴절력의 안경 착용 시 상태는?<div class='options'><div class='option-item'>① 근시는 과교정 상태이다.</div><div class='option-item'>② 원시는 저교정 상태이다.</div><div class='option-item'>③ 원시는 원시화된 상태이다.</div><div class='option-item'>④ 근시는 원시화된 상태이다.</div><div class='option-item'>⑤ 근시는 더 강한 굴절력의 (-)렌즈가 필요하다.</div></div>", answer: "⑤ 근시는 더 강한 굴절력의 (-)렌즈가 필요하다.", explanation: "오목렌즈는 눈에서 멀어질수록 약해져 저교정 상태가 되므로 더 강한 도수가 필요합니다." },
+            { text: "<strong>3-4.</strong> 정점간거리 10mm에서 -10.00D 교정 안경을 20mm로 착용할 때 교정 굴절력은?<div class='options'><div class='option-item'>① -11.00D</div><div class='option-item'>② -10.25D</div><div class='option-item'>③ -10.00D</div><div class='option-item'>④ -9.75D</div><div class='option-item'>⑤ -9.00D</div></div>", answer: "① -11.00D", explanation: "마이너스 렌즈가 멀어지면 위력이 약해지므로 더 높은 도수로 보상해야 합니다." },
+            { text: "<strong>3-5.</strong> 피팅(Fitting)의 순서에서 가장 먼저 행해지는 피팅은?<div class='options'><div class='option-item'>① 기본피팅</div><div class='option-item'>② 표준상태피팅</div><div class='option-item'>③ 응용피팅</div><div class='option-item'>④ 미세부분조정</div><div class='option-item'>⑤ 자각피팅</div></div>", answer: "② 표준상태피팅", explanation: "안경테 자체의 정렬을 바르게 하는 표준상태피팅이 가장 먼저 진행됩니다." },
+
+            // 4차 (3-38 ~ 3-47)
+            { text: "<strong>3-38.</strong> 양미간 중앙 연직선과 콧방울 아래쪽 연결선이 이루는 각은?<div class='options'><div class='option-item'>① 코능각</div><div class='option-item'>② 콧등돌출각</div><div class='option-item'>③ 코옆퍼짐각</div><div class='option-item'>④ 코받침경사각</div><div class='option-item'>⑤ 코받침옆퍼짐각</div></div>", answer: "③ 코옆퍼짐각", explanation: "정면에서 코가 양옆으로 퍼진 넓이를 결정하는 코옆퍼짐각입니다." },
+            { text: "<strong>3-39.</strong> 오른오른쪽 다리벌림각이 더 클 때의 불균형 현상은?<div class='options'><div class='option-item'>① 오른쪽 경사각이 커진다.</div><div class='option-item'>② 오른쪽 다리경사각이 커진다.</div><div class='option-item'>③ 왼쪽의 정점간거리가 짧아진다.</div><div class='option-item'>④ 오른쪽 코받침이 코를 압박한다.</div><div class='option-item'>⑤ 오른쪽 귀를 당긴다.</div></div>", answer: "③ 왼쪽의 정점간거리가 짧아진다.", explanation: "전면부가 오른쪽으로 회전하면서 반대쪽인 왼쪽 렌즈가 눈쪽으로 당겨집니다." },
+            { text: "<strong>3-40.</strong> 브릿지 뒤틀림으로 측면 관찰 시 좌우 렌즈가 교차하는 불균형은?<div class='options'><div class='option-item'>① X자형 뒤틀림</div><div class='option-item'>② 8자형 뒤틀림</div><div class='option-item'>③ 전면 돌출상태 불균형</div><div class='option-item'>④ 전면 수평 불균형</div><div class='option-item'>⑤ 코받침 불균형</div></div>", answer: "① X자형 뒤틀림", explanation: "렌즈 면이 평행하지 않고 엇갈리는 X자형 뒤틀림입니다." },
+            { text: "<strong>3-41.</strong> 안경테의 다리경사각에 대한 설명으로 옳은 것은?<div class='options'><div class='option-item'>① 경사각이 클수록 다리경사각은 커진다.</div><div class='option-item'>② 측면 림과 수직선이 이루는 각이다.</div><div class='option-item'>③ 오른쪽 다리경사각이 작으면 오른쪽 림이 낮아진다.</div><div class='option-item'>④ 엔드피스가 위일수록 커진다.</div><div class='option-item'>⑤ 오른쪽이 높으면 오른쪽 다리경사각을 크게 조정한다.</div></div>", answer: "③ 오른쪽 다리경사각이 작으면 오른쪽 림이 낮아진다.", explanation: "다리가 위로 들리면 반대로 안경 전면은 지렛대처럼 아래로 처지게 됩니다." },
+            { text: "<strong>3-42.</strong> 오른쪽 귀바퀴 거리가 더 길 때의 불균형은?<div class='options'><div class='option-item'>① 안경테가 흘러내린다.</div><div class='option-item'>② 오른쪽 경사각이 커진다.</div><div class='option-item'>③ 오른쪽 정점간거리가 짧아진다.</div><div class='option-item'>④ 오른쪽 엔드피스가 밀린다.</div><div class='option-item'>⑤ 왼쪽 코받침이 능선부를 압박한다.</div></div>", answer: "⑤ 왼쪽 코받침이 능선부를 압박한다.", explanation: "전면부가 오른쪽으로 당겨지면서 작용-반작용으로 왼쪽 코받침이 코를 압박합니다." },
+            { text: "<strong>3-43.</strong> 수직방향 회전점조건을 만족해 비점수차를 최소화하는 요소는?<div class='options'><div class='option-item'>① 경사각</div><div class='option-item'>② 다리벌림각</div><div class='option-item'>③ 다리경사각</div><div class='option-item'>④ 앞수평면휨각</div><div class='option-item'>⑤ 정점간거리</div></div>", answer: "① 경사각", explanation: "수직 회전과 비점수차를 제어하기 위해 상하 기울기인 경사각을 조정합니다." },
+            { text: "<strong>3-44.</strong> 박싱과 데이텀라인 시스템에서 측정값이 동일한 요소는?<div class='options'><div class='option-item'>① 삽입부 크기(E.S.)</div><div class='option-item'>② 연결부 크기(B.S.)</div><div class='option-item'>③ 기준점 위치</div><div class='option-item'>④ 안경테P.D.(F.P.D.)</div><div class='option-item'>⑤ 다리길이</div></div>", answer: "④ 안경테P.D.(F.P.D.)", explanation: "두 렌즈 중심 간의 거리인 F.P.D.는 두 시스템에서 동일하게 측정됩니다." },
+            { text: "<strong>3-45.</strong> 설계점의 수직방향 위치를 조정하는 광학적 요소는?<div class='options'><div class='option-item'>① 동공간거리(P.D.)</div><div class='option-item'>② 광학중심점 높이(Oh)</div><div class='option-item'>③ 경사각(P.A.)</div><div class='option-item'>④ 정점간거리(V.D.)</div><div class='option-item'>⑤ 다리벌림각</div></div>", answer: "② 광학중심점 높이(Oh)", explanation: "동공에서 테 하단까지의 수직 거리인 Oh를 세팅합니다." },
+            { text: "<strong>3-46.</strong> 림(Rim)과 귀부분(Endpiece)의 각도로 조정하는 요소는?<div class='options'><div class='option-item'>① 경사각(P.A.)</div><div class='option-item'>② 꺾임위치</div><div class='option-item'>③ 다리벌림각</div><div class='option-item'>④ 전면 수평상태</div><div class='option-item'>⑤ 정점간거리</div></div>", answer: "③ 다리벌림각", explanation: "엔드피스 각도를 조절하여 다리가 벌어지는 다리벌림각을 피팅합니다." },
+            { text: "<strong>3-47.</strong> 정점간거리 12mm 완전교정 안경을 14mm로 착용 시 옳은 것은?<div class='options'><div class='option-item'>① 근시는 과교정 상태이다.</div><div class='option-item'>② 원시는 저교정 상태이다.</div><div class='option-item'>③ 원시는 원시화된 상태이다.</div><div class='option-item'>④ 근시는 원시화된 상태이다.</div><div class='option-item'>⑤ 근시는 더 강한 굴절력의 (-)렌즈가 필요하다.</div></div>", answer: "⑤ 근시는 더 강한 굴절력의 (-)렌즈가 필요하다.", explanation: "거리가 멀어지면 오목렌즈 효과가 떨어지므로 도수를 올려야 합니다." },
+
+            // 5차 (3-82 ~ 4-4)
+            { text: "<strong>3-82.</strong> 코옆퍼짐각에 대응하는 코받침 부위의 각은?<div class='options'><div class='option-item'>① 코능각</div><div class='option-item'>② 코받침능각</div><div class='option-item'>③ 콧등돌출각</div><div class='option-item'>④ 코받침경사각</div><div class='option-item'>⑤ 코받침옆퍼짐각</div></div>", answer: "⑤ 코받침옆퍼짐각", explanation: "정면 각도인 코옆퍼짐각은 코받침옆퍼짐각과 직접 대응됩니다." },
+            { text: "<strong>3-83.</strong> 유리알 히터 사용 시 주의사항으로 옳은 것은?<div class='options'><div class='option-item'>① 경사지게 가열한다.</div><div class='option-item'>② 정지된 상태에서 가열한다.</div><div class='option-item'>③ 전체에 알갱이가 덮히도록 한다.</div><div class='option-item'>④ 알갱이가 박히지 않도록 활석가루를 사용한다.</div><div class='option-item'>⑤ 저어주지 않아야 한다.</div></div>", answer: "④ 알갱이가 박히지 않도록 활석가루를 사용한다.", explanation: "유리알이 테에 눌어붙는 것을 방지하기 위해 활석가루를 사용합니다." },
+            { text: "<strong>3-84.</strong> 클링그스형 코받침 조정에 대한 설명으로 옳은 것은?<div class='options'><div class='option-item'>① 용접부에만 힘을 가한다.</div><div class='option-item'>② 굽혔다 펴는 횟수를 최대화한다.</div><div class='option-item'>③ 표준상태점검 전 실시한다.</div><div class='option-item'>④ 코받침 높이가 달라진다.</div><div class='option-item'>⑤ 회전방향의 힘만 가해지도록 한다.</div></div>", answer: "⑤ 회전방향의 힘만 가해지도록 한다.", explanation: "용접부 파손을 막기 위해 전용 플라이어로 회전 축 방향으로만 힘을 가합니다." },
+            { text: "<strong>3-85.</strong> 다리접은각(Temple Fold Angle)에 대한 설명으로 옳은 것은?<div class='options'><div class='option-item'>① 다리경사각이 크면 상방교차된다.</div><div class='option-item'>② 180초과는 하방교차이다.</div><div class='option-item'>③ 교차점 아래쪽의 각이다.</div><div class='option-item'>④ 작게 가공되면 하방교차된다.</div><div class='option-item'>⑤ 엔드피스가 안쪽으로 뒤틀리면 상방교차된다.</div></div>", answer: "⑤ 엔드피스가 안쪽으로 뒤틀리면 상방교차된다.", explanation: "엔드피스가 과도하게 안으로 꺾이면 접을 때 다리가 붕 뜨는 상방교차가 발생합니다." },
+            { text: "<strong>3-86.</strong> 코받침 피팅에 대한 설명으로 옳은 것은?<div class='options'><div class='option-item'>① 간격을 넓히면 시야가 넓어진다.</div><div class='option-item'>② 간격을 넓히면 정점간거리가 길어진다.</div><div class='option-item'>③ 폭을 좁히면 전면부가 내려간다.</div><div class='option-item'>④ 아래로 내리면 전면부가 아래로 내려간다.</div><div class='option-item'>⑤ 림에 가깝게 하면 정점간거리가 길어진다.</div></div>", answer: "④ 아래로 내리면 전면부가 아래로 내려간다.", explanation: "코받침 패드 위치를 아래로 내리면 콧대 안착 지점이 위가 되어 안경 전체는 내려갑니다." },
+            { text: "<strong>3-87.</strong> 코받침 하단부에만 눌림 자국이 발생할 때의 원인은?<div class='options'><div class='option-item'>① 코받침능각이 클 때</div><div class='option-item'>② 코받침능각이 작을 때</div><div class='option-item'>③ 코받침간격이 넓을 때</div><div class='option-item'>④ 코받침옆퍼짐각이 작을 때</div><div class='option-item'>⑤ 코받침옆퍼짐각이 클 때</div></div>", answer: "② 코받침능각이 작을 때", explanation: "코받침의 상하 기울기(능각)가 착용자 콧대보다 너무 서 있게 피팅되었을 때 발생합니다." },
+            { text: "<strong>4-1.</strong> 안경자를 이용한 조준선 단안P.D. 측정 방법으로 옳은 것은?<div class='options'><div class='option-item'>① 우안으로만 측정</div><div class='option-item'>② 시차를 없애기 위해 교차 관찰</div><div class='option-item'>③ 좌안 동공중심 측정</div><div class='option-item'>④ 우안 각막반사상까지 거리 측정</div><div class='option-item'>⑤ 좌안에서 좌안 각막반사상 측정</div></div>", answer: "④ 우안 각막반사상까지 거리 측정", explanation: "조준선 P.D.는 펜라이트를 비추어 맺힌 각막반사상까지의 거리를 측정합니다." },
+            { text: "<strong>4-2.</strong> 안경자를 이용한 동공중선 단안P.D. 측정 시 주의점은?<div class='options'><div class='option-item'>① 우안으로만 관찰</div><div class='option-item'>② 시차를 없애기 위해 좌안으로 관찰하여 교차측정</div><div class='option-item'>③ 우안에서 좌안 측정</div><div class='option-item'>④ 반사상 측정</div><div class='option-item'>⑤ 0점 측정</div></div>", answer: "② 시차를 없애기 위해 좌안으로 관찰하여 교차측정", explanation: "시차 오차를 막기 위해 검사자와 피검사자의 시선이 교차되도록 관찰합니다." },
+            { text: "<strong>4-3.</strong> 조준선P.D.에 해당하는 P.D.는?<div class='options'><div class='option-item'>① 해부학적P.D.</div><div class='option-item'>② 생리학적P.D.</div><div class='option-item'>③ 조제가공P.D.</div><div class='option-item'>④ 설계점P.D.</div><div class='option-item'>⑤ 동공중심선P.D.</div></div>", answer: "② 생리학적P.D.", explanation: "실제 시축이 지나는 반사상을 기준으로 하여 눈의 생리적 특성을 반영합니다." },
+            { text: "<strong>4-4.</strong> 인점법(Dotting)에 대한 설명으로 옳은 것은?<div class='options'><div class='option-item'>① P.D.와 Oh가 동시에 결정된다.</div><div class='option-item'>② 일치하지 않는다.</div><div class='option-item'>③ 시간이 오래 걸린다.</div><div class='option-item'>④ 피팅이 정확해야 한다.</div><div class='option-item'>⑤ 평상자세에서 인점한다.</div></div>", answer: "① P.D.와 Oh가 동시에 결정된다.", explanation: "렌즈에 점을 찍어 수평(P.D.)과 수직(Oh) 위치를 한 번에 파악합니다." },
+
+            // 6차 (4-5 ~ 4-25)
+            { text: "<strong>4-5.</strong> 원용안경 기준 Oh 측정 시 경사각 보정에 대한 설명은?<div class='options'><div class='option-item'>① 조준선과 Oh 일치</div><div class='option-item'>② 주시거리 가까울수록 작아짐</div><div class='option-item'>③ 렌즈 수직 상태</div><div class='option-item'>④ 전방 위쪽 주시</div><div class='option-item'>⑤ 경사각 1도당 0.44mm 아래로 내림</div></div>", answer: "⑤ 경사각 1도당 0.44mm 아래로 내림", explanation: "회전점 조건을 위해 경사각 1도 증가 시 Oh를 약 0.44~0.5mm 하방 보정합니다." },
+            { text: "<strong>4-6.</strong> 경사각 0도에서 Oh가 24mm일 때, 경사각 10도 안경의 조제가공Oh는?<div class='options'><div class='option-item'>① 19.6mm</div><div class='option-item'>② 20.4mm</div><div class='option-item'>③ 22.0mm</div><div class='option-item'>④ 24.0mm</div><div class='option-item'>⑤ 28.4mm</div></div>", answer: "① 19.6mm", explanation: "10도이므로 4.4mm를 빼줍니다. 24 - 4.4 = 19.6mm" },
+            { text: "<strong>4-7.</strong> P.D.와 Oh를 동시에 측정 가능한 방법은?<div class='options'><div class='option-item'>① 렌즈미터</div><div class='option-item'>② 자동굴절력계</div><div class='option-item'>③ PD미터</div><div class='option-item'>④ 인점에 의한 방법</div><div class='option-item'>⑤ 포롭터</div></div>", answer: "④ 인점에 의한 방법", explanation: "인점법은 렌즈 표면에 점을 찍어 두 요소를 한 번에 확인합니다." },
+            { text: "<strong>4-8.</strong> 처방 S+2.00D 1.0△ B.D., 평상 Oh 27mm일 때 조제가공Oh는?<div class='options'><div class='option-item'>① 17.6mm</div><div class='option-item'>② 22.6mm</div><div class='option-item'>③ 27.6mm</div><div class='option-item'>④ 31.4mm</div><div class='option-item'>⑤ 32.0mm</div></div>", answer: "⑤ 32.0mm", explanation: "이동량 5mm. 볼록렌즈 B.D. 효과를 위해 위로 올려야 하므로 27 + 5 = 32mm." },
+            { text: "<strong>4-9.</strong> 처방 수직굴절력 -2.00D, 1.0△ B.U., 평상 Oh 27mm일 때 조제가공Oh는?<div class='options'><div class='option-item'>① 17.6mm</div><div class='option-item'>② 22.0mm</div><div class='option-item'>③ 27.6mm</div><div class='option-item'>④ 31.4mm</div><div class='option-item'>⑤ 32.0mm</div></div>", answer: "② 22.0mm", explanation: "이동량 5mm. 오목렌즈 B.U. 효과를 위해 내려야 하므로 27 - 5 = 22mm." },
+            { text: "<strong>4-10.</strong> 안경의 용도에 따른 경사각 크기 순서는?<div class='options'><div class='option-item'>① 근용 < 중간 < 원용</div><div class='option-item'>② 근용 < 원용 < 중간</div><div class='option-item'>③ 중간 < 원용 < 근용</div><div class='option-item'>④ 원용 < 중간 < 근용</div><div class='option-item'>⑤ 원용 < 근용 < 중간</div></div>", answer: "④ 원용 < 중간 < 근용", explanation: "가까운 곳을 볼수록 시선이 꺾이므로 경사각을 더 크게 해야 합니다." },
+            { text: "<strong>4-11.</strong> 근용안경의 경사각이 원용보다 커야하는 이유는?<div class='options'><div class='option-item'>① 조절에 따른 폭주</div><div class='option-item'>② 폭주에 따른 조절</div><div class='option-item'>③ 동공수축</div><div class='option-item'>④ 회전점조건 만족</div><div class='option-item'>⑤ 페츠발조건 만족</div></div>", answer: "④ 회전점조건 만족", explanation: "하방시할 때 렌즈와 시선이 직교하게 하여 수차를 줄이는 회전점 조건 때문입니다." },
+            { text: "<strong>4-23.</strong> 동공중심간 단안P.D. 측정 시 올바른 방법은?<div class='options'><div class='option-item'>① 우안으로 측정</div><div class='option-item'>② 시차 제거를 위해 좌안으로 교차 관찰</div><div class='option-item'>③ 빛 반사 측정</div><div class='option-item'>④ 우안 각막반사상 측정</div><div class='option-item'>⑤ 0점 측정</div></div>", answer: "② 시차 제거를 위해 좌안으로 교차 관찰", explanation: "안경자 측정 시 시차 방지를 위해 교차 관찰이 필수입니다." },
+            { text: "<strong>4-24.</strong> 동공중심간P.D.의 종류는?<div class='options'><div class='option-item'>① 생리학적P.D.</div><div class='option-item'>② 해부학적P.D.</div><div class='option-item'>③ 조제가공P.D.</div><div class='option-item'>④ 설계점P.D.</div><div class='option-item'>⑤ 조준선P.D.</div></div>", answer: "② 해부학적P.D.", explanation: "동공이라는 물리적 구조물을 기준으로 하므로 해부학적 P.D.입니다." },
+            { text: "<strong>4-25.</strong> 사시안의 단안 P.D. 측정 시 올바른 방법은?<div class='options'><div class='option-item'>① 얼굴 밀착 측정</div><div class='option-item'>② 우안 관찰</div><div class='option-item'>③ 주시거리에서 측정</div><div class='option-item'>④ 양안 개방 상태에서 측정</div><div class='option-item'>⑤ 한쪽 눈을 가리고 측정</div></div>", answer: "⑤ 한쪽 눈을 가리고 측정", explanation: "사시안은 양안 개방 시 편위가 발생하므로 한쪽 눈을 가려 똑바로 보게 한 뒤 측정합니다." }
+        ];
+
+        let currentIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        // 네비게이션 그리드 렌더링
+        function initGrid() {
+            const grid = document.getElementById('nav-grid');
+            grid.innerHTML = '';
+            questions.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'grid-btn';
+                btn.innerText = idx + 1;
+                btn.onclick = () => {
+                    currentIndex = idx;
+                    showQuestion();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        // 그리드 버튼 상태 업데이트
+        function updateGridStatus() {
+            const btns = document.querySelectorAll('.grid-btn');
+            btns.forEach((btn, idx) => {
+                btn.classList.remove('current');
+                if (idx === currentIndex) btn.classList.add('current');
+                
+                if (userAnswers[idx]) {
+                    btn.classList.add('answered');
+                } else {
+                    btn.classList.remove('answered');
+                }
+            });
+        }
+
+        function showQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById('q-num').innerText = `문제 ${currentIndex + 1} / ${questions.length}`;
+            
+            // 문제 제목 파싱
+            let qNameRaw = q.text.match(/<strong>(.*?)<\/strong>/);
+            let qName = qNameRaw ? qNameRaw[1] : "문제";
+            document.getElementById('progress-text').innerText = `${qName} 풀이 중`;
+
+            // 본문 삽입
+            document.getElementById('q-content').innerHTML = q.text;
+            
+            // 해설 영역 숨김 처리 및 내용 삽입
+            document.getElementById('answer-section').style.display = 'none';
+            document.getElementById('a-text').innerText = `정답: ${q.answer}`;
+            document.getElementById('e-text').innerText = q.explanation;
+            
+            // 보기 클릭 이벤트 처리 (버그 수정됨)
+            const optionItems = document.querySelectorAll('.option-item');
+            optionItems.forEach((item) => {
+                // 각 보기에서 '①', '②' 등 앞글자 추출
+                const match = item.innerText.trim().match(/^[①②③④⑤]/);
+                const optPrefix = match ? match[0] : null;
+
+                // 이미 선택된 답안 복원
+                if (optPrefix && userAnswers[currentIndex] === optPrefix) {
+                    item.classList.add('selected');
+                }
+
+                // 클릭 시 파란색으로 선택
+                item.onclick = function() {
+                    if(!optPrefix) return;
+                    optionItems.forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    userAnswers[currentIndex] = optPrefix; // 선택한 답안 저장
+                    updateGridStatus();
+                    checkAllAnswered();
+                };
+            });
+            
+            // 이전/다음 버튼 상태 업데이트
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            document.getElementById('btn-next').disabled = currentIndex === questions.length - 1;
+            
+            updateGridStatus();
+            checkAllAnswered();
+        }
+
+        // 정답 보기 버튼 토글 함수
+        function toggleAnswer() {
+            const section = document.getElementById('answer-section');
+            section.style.display = section.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) { currentIndex++; showQuestion(); }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) { currentIndex--; showQuestion(); }
+        }
+
+        // 문제 진행도에 따른 제출 버튼 노출
+        function checkAllAnswered() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const submitBtn = document.getElementById('btn-submit');
+            
+            // 한 문제라도 풀었거나 마지막 페이지면 제출 버튼 보이기
+            if (answeredCount > 0 || currentIndex === questions.length - 1) {
+                submitBtn.style.display = 'block';
+            } else {
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // 최종 제출 및 오답노트
+        function submitQuiz() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if(!confirm(`아직 풀지 않은 문제가 ${unanswered}개 있습니다. 이대로 채점하시겠습니까?`)) return;
+            }
+
+            let correctCount = 0;
+            let reviewHTML = "";
+
+            questions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                
+                // 정답 텍스트에서 '①' 같은 기호 추출
+                let match = q.answer.match(/[①②③④⑤]/);
+                let realAnsPrefix = match ? match[0] : null;
+                
+                let isCorrect = false;
+                if(realAnsPrefix) {
+                    isCorrect = (userAns === realAnsPrefix);
+                } else {
+                    // 정답 기호가 명확하지 않은 보기는 맞은 것으로 간주
+                    isCorrect = true; 
+                }
+
+                if (isCorrect) correctCount++;
+                
+                // 틀린 문제만 오답노트에 추가
+                if (!isCorrect) {
+                    reviewHTML += `
+                        <div class="review-item">
+                            <h4>문제 ${idx + 1}</h4>
+                            <div class="q-text">${q.text.replace(/<div class='options'>[\s\S]*?<\/div>/g, '')}</div>
+                            <div class="wrong-ans">나의 답: ${userAns ? userAns + "번 선택" : "선택 안 함"}</div>
+                            <div class="correct-ans">정답: ${q.answer}</div>
+                            <div class="exp-box">${q.explanation}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            // 화면 전환
+            document.getElementById('quiz-wrapper').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+            
+            document.getElementById('final-score').innerText = `${correctCount} / ${questions.length} 점`;
+            
+            if(correctCount === questions.length) {
+                document.getElementById('review-list').innerHTML = "<h3 style='color:#2b8a3e;text-align:center;'>완벽합니다! 틀린 문제가 하나도 없습니다!</h3>";
+            } else {
+                document.getElementById('review-list').innerHTML = reviewHTML;
+            }
+        }
+
+        // 초기 실행
+        initGrid();
+        showQuestion();
+    </script>
+</body>
+</html>
